@@ -1,0 +1,37 @@
+services:
+  
+  db:
+    image: mysql:9.5.0
+    container_name: db
+    healthcheck:
+      test: ["CMD","mysql","ping","-h"]
+      interval: 30s
+      timeout: 3s
+    restart: always
+    
+    environment:
+      MYSQL_ROOT_PASSWORD: ADMIN
+      MYSQL_DATABASE: db_prueba
+      MYSQL_USER: user
+      MYSQL_PASSWORD: user123
+    ports:
+      - "3306:3306"
+    volumes:
+      - db:/var/lib/mysql
+
+  web:
+    image: php:8.2-apache
+    container_name: web
+    healthcheck:
+      interval: 30s
+      timeout: 3s
+    restart: always
+    volumes:
+      - ./src:/var/www/html
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+volumes:
+  db: {}
